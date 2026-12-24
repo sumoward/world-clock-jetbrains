@@ -22,3 +22,8 @@ jobs:
           gradle-version: "8.11.1"
       - name: Run tests and build plugin
         run: gradle test buildPlugin
+      - name: Upload plugin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-clock-plugin
+          path: build/distributions/*.zip

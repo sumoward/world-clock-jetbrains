@@ -24,7 +24,7 @@ kotlin { jvmToolchain(21) }
 intellijPlatform {
     pluginConfiguration {
         // Marketplace limit: name <= 30 characters.
-        name = "World Clock"
+        name = "Multi-Region Clock"
         version = project.version.toString()
         ideaVersion {
             sinceBuild = "243"

@@ -1,0 +1,19 @@
+<idea-plugin>
+  <id>ie.sumoward.worldclock</id>
+  <name>World Clock</name>
+  <vendor email="brian.g.ward@gmail.com" url="https://sumoward.github.io/">Brian Ward</vendor>
+  <description><![CDATA[
+    Configurable world clock in the status bar. Any number of IANA time
+    zones with your own labels, add/remove/reorder in
+    Settings &gt; Appearance &gt; World Clock, 12/24-hour, optional seconds.
+    Defaults: Bangalore, Dublin, New York (Toronto one click away).
+  ]]></description>
+  <depends>com.intellij.modules.platform</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <statusBarWidgetFactory id="WorldClock"
+      implementation="ie.sumoward.worldclock.WorldClockWidgetFactory"/>
+    <applicationConfigurable parentId="appearance"
+      instance="ie.sumoward.worldclock.WorldClockConfigurable"
+      id="ie.sumoward.worldclock.settings" displayName="World Clock"/>
+  </extensions>
+</idea-plugin>

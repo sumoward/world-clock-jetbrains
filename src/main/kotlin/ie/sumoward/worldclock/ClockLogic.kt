@@ -20,22 +20,35 @@ object ClockLogic {
         "Australia/Sydney", "America/Los_Angeles", "America/Chicago", "UTC",
     )
 
+    val ALL_ZONES: List<String> by lazy {
+        val common = ZONE_CHOICES.toSet()
+        ZONE_CHOICES + ZoneId.getAvailableZoneIds().filter { it !in common }.sorted()
+    }
+
+    private val FMT_24 = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
+    private val FMT_24_SEC = DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ENGLISH)
+    private val FMT_12 = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH)
+    private val FMT_12_SEC = DateTimeFormatter.ofPattern("hh:mm:ss a", Locale.ENGLISH)
+    private val FMT_DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)
+
     fun isValidZone(zone: String): Boolean =
-        runCatching { ZoneId.of(zone) }.isSuccess
+        zone.isNotBlank() && runCatching { ZoneId.of(zone) }.isSuccess
+
+    private fun safeZone(zone: String): ZoneId =
+        runCatching { ZoneId.of(zone) }.getOrElse { ZoneId.of("UTC") }
 
     fun formatTime(instant: Instant, zone: String, hour12: Boolean, showSeconds: Boolean): String {
-        val pattern = buildString {
-            append(if (hour12) "hh:mm" else "HH:mm")
-            if (showSeconds) append(":ss")
-            if (hour12) append(" a")
+        val fmt = when {
+            hour12 && showSeconds -> FMT_12_SEC
+            hour12 -> FMT_12
+            showSeconds -> FMT_24_SEC
+            else -> FMT_24
         }
-        return DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH)
-            .withZone(ZoneId.of(zone)).format(instant)
+        return fmt.withZone(safeZone(zone)).format(instant)
     }
 
     fun formatDay(instant: Instant, zone: String): String =
-        DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)
-            .withZone(ZoneId.of(zone)).format(instant)
+        FMT_DAY.withZone(safeZone(zone)).format(instant)
 
     fun statusLine(instant: Instant, zones: List<ZoneEntry>,
                    hour12: Boolean, showSeconds: Boolean): String =

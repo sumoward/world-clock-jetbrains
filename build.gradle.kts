@@ -26,7 +26,10 @@ intellijPlatform {
         // Marketplace limit: name <= 30 characters.
         name = "World Clock"
         version = project.version.toString()
-        ideaVersion { sinceBuild = "243" }
+        ideaVersion {
+            sinceBuild = "243"
+            untilBuild = provider { null }
+        }
         changeNotes = """
             <h3>1.0.0</h3>
             <ul>

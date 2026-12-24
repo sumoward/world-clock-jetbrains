@@ -1,6 +1,6 @@
 <idea-plugin>
   <id>ie.sumoward.worldclock</id>
-  <name>World Clock</name>
+  <name>Multi-Region Clock</name>
   <vendor email="brian.g.ward@gmail.com" url="https://sumoward.github.io/">Brian Ward</vendor>
   <description><![CDATA[
     Configurable world clock in the status bar. Any number of IANA time

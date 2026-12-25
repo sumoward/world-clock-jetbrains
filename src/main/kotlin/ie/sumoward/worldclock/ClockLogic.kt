@@ -35,7 +35,8 @@ object ClockLogic {
         zone.isNotBlank() && runCatching { ZoneId.of(zone) }.isSuccess
 
     fun defaultLabel(zone: String): String =
-        zone.substringAfterLast('/').replace('_', ' ').ifBlank { "Zone" }
+        DEFAULT_ZONES.firstOrNull { it.zone == zone }?.label
+            ?: zone.substringAfterLast('/').replace('_', ' ').ifBlank { "Zone" }
 
     fun millisUntilNextTick(now: Instant, showSeconds: Boolean): Long {
         val step = if (showSeconds) 1000L else 60_000L

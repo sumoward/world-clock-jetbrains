@@ -74,6 +74,7 @@ class WorldClockConfigurableTest {
     @Test fun detectsUncommittedLabelAndZoneEdits() = onEdt {
         assertFalse(configurable.isModified())
         assertTrue(table.editCellAt(0, 0))
+        assertFalse(configurable.isModified())
         (table.editorComponent as JTextField).text = "Home"
         assertEquals("Bangalore", table.getValueAt(0, 0))
         assertTrue(configurable.isModified())
@@ -87,7 +88,7 @@ class WorldClockConfigurableTest {
         assertEquals("Asia/Kolkata", table.model.getValueAt(0, 1))
         assertTrue(configurable.isModified())
         configurable.apply()
-        assertEquals(ZoneEntry("Asia/Tokyo", "Bangalore"), settings.zones.first())
+        assertEquals(ZoneEntry("Asia/Tokyo", "Tokyo"), settings.zones.first())
     }
 
     @Test fun renamesDefaultAndBlankLabelsButPreservesCustomLabels() = onEdt {

@@ -43,6 +43,7 @@ class ClockLogicTest {
     }
 
     @Test fun derivesLabelsFromZoneIds() {
+        assertEquals("Bangalore", ClockLogic.defaultLabel("Asia/Kolkata"))
         assertEquals("Los Angeles", ClockLogic.defaultLabel("America/Los_Angeles"))
         assertEquals("Buenos Aires", ClockLogic.defaultLabel("America/Argentina/Buenos_Aires"))
         assertEquals("UTC", ClockLogic.defaultLabel("UTC"))

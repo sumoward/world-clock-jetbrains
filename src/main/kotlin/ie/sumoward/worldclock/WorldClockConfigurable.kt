@@ -12,6 +12,7 @@ import javax.swing.JComponent
 import javax.swing.JPanel
 import javax.swing.JScrollPane
 import javax.swing.JTable
+import javax.swing.JTextField
 import javax.swing.table.DefaultTableModel
 
 /** Settings > Appearance > World Clock: add/remove/reorder zones,
@@ -59,6 +60,7 @@ class WorldClockConfigurable(
         val zoneCombo = ComboBox(ClockLogic.ALL_ZONES.toTypedArray()).apply {
             isEditable = true
         }
+        table.columnModel.getColumn(table.convertColumnIndexToView(0)).cellEditor = DefaultCellEditor(JTextField())
         table.columnModel.getColumn(table.convertColumnIndexToView(1)).cellEditor = object : DefaultCellEditor(zoneCombo) {
             override fun getCellEditorValue(): Any? = zoneCombo.editor.item
         }

@@ -34,9 +34,9 @@ intellijPlatform {
             <h3>1.0.0</h3>
             <ul>
               <li>First release: configurable multi-zone world clock in the status bar.</li>
-              <li>Defaults Bangalore, Dublin, New York; Toronto one click away.</li>
+              <li>Defaults Bangalore, Dublin, New York; Add zone starts with Toronto.</li>
               <li>Add/remove/reorder zones, custom labels, 12/24-hour, optional seconds.</li>
-              <li>Financial Times light styling and dark mode (auto/light/dark).</li>
+              <li>The status-bar clock follows the active IDE theme.</li>
             </ul>
         """.trimIndent()
     }

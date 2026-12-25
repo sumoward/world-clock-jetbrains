@@ -34,6 +34,14 @@ object ClockLogic {
     fun isValidZone(zone: String): Boolean =
         zone.isNotBlank() && runCatching { ZoneId.of(zone) }.isSuccess
 
+    fun defaultLabel(zone: String): String =
+        zone.substringAfterLast('/').replace('_', ' ').ifBlank { "Zone" }
+
+    fun millisUntilNextTick(now: Instant, showSeconds: Boolean): Long {
+        val step = if (showSeconds) 1000L else 60_000L
+        return step - Math.floorMod(now.toEpochMilli(), step)
+    }
+
     private fun safeZone(zone: String): ZoneId =
         runCatching { ZoneId.of(zone) }.getOrElse { ZoneId.of("UTC") }
 

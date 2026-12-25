@@ -2,14 +2,13 @@ package ie.sumoward.worldclock
 
 import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.wm.StatusBar
 import com.intellij.openapi.wm.StatusBarWidget
 import com.intellij.openapi.wm.StatusBarWidgetFactory
-import com.intellij.openapi.wm.WindowManager
 import com.intellij.util.Consumer
 import java.awt.event.MouseEvent
 import java.time.Instant
+import java.util.concurrent.CopyOnWriteArraySet
 import javax.swing.Timer
 
 class WorldClockWidgetFactory : StatusBarWidgetFactory {
@@ -22,31 +21,41 @@ class WorldClockWidgetFactory : StatusBarWidgetFactory {
 
 class WorldClockWidget(private val project: Project) : StatusBarWidget, StatusBarWidget.TextPresentation {
     private var statusBar: StatusBar? = null
-    private val timer = Timer(1000) {
-        updateTimerDelay()
-        statusBar?.updateWidget(WIDGET_ID)
+    private val timer = Timer(0) { refresh() }.apply {
+        isRepeats = false
+        isCoalesce = false
     }
 
     override fun ID(): String = WIDGET_ID
     override fun getPresentation(): StatusBarWidget.WidgetPresentation = this
 
+    @Synchronized
     override fun install(statusBar: StatusBar) {
         this.statusBar = statusBar
-        updateTimerDelay()
-        timer.start()
+        activeWidgets.add(this)
+        scheduleNextTick()
     }
 
+    @Synchronized
     override fun dispose() {
         timer.stop()
         statusBar = null
+        activeWidgets.remove(this)
     }
 
-    private fun updateTimerDelay() {
-        val desired = if (WorldClockSettings.getInstance().showSeconds) 1000 else 15000
-        if (timer.delay != desired) {
-            timer.delay = desired
-            timer.initialDelay = desired
+    private fun scheduleNextTick() {
+        val showSeconds = WorldClockSettings.getInstance().showSeconds
+        timer.initialDelay = ClockLogic.millisUntilNextTick(Instant.now(), showSeconds).toInt()
+        timer.restart()
+    }
+
+    private fun refresh() {
+        val bar = synchronized(this) {
+            val installedBar = statusBar ?: return
+            scheduleNextTick()
+            installedBar
         }
+        bar.updateWidget(WIDGET_ID)
     }
 
     override fun getText(): String {
@@ -69,13 +78,10 @@ class WorldClockWidget(private val project: Project) : StatusBarWidget, StatusBa
 
     companion object {
         const val WIDGET_ID = "WorldClock"
+        private val activeWidgets = CopyOnWriteArraySet<WorldClockWidget>()
 
         fun refreshAllWidgets() {
-            for (proj in ProjectManager.getInstance().openProjects) {
-                if (!proj.isDisposed) {
-                    WindowManager.getInstance().getStatusBar(proj)?.updateWidget(WIDGET_ID)
-                }
-            }
+            activeWidgets.forEach { it.refresh() }
         }
     }
 }

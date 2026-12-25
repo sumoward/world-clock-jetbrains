@@ -41,4 +41,27 @@ class ClockLogicTest {
         assertEquals("12:00", ClockLogic.formatTime(noon, "Invalid/Zone", false, false))
         assertTrue(ClockLogic.ALL_ZONES.size > ClockLogic.ZONE_CHOICES.size)
     }
+
+    @Test fun derivesLabelsFromZoneIds() {
+        assertEquals("Bangalore", ClockLogic.defaultLabel("Asia/Kolkata"))
+        assertEquals("Los Angeles", ClockLogic.defaultLabel("America/Los_Angeles"))
+        assertEquals("Buenos Aires", ClockLogic.defaultLabel("America/Argentina/Buenos_Aires"))
+        assertEquals("UTC", ClockLogic.defaultLabel("UTC"))
+        assertEquals("Zone", ClockLogic.defaultLabel(""))
+    }
+
+    @Test fun nextTickIsStrictlyAfterTheCurrentBoundary() {
+        assertEquals(1000L, ClockLogic.millisUntilNextTick(noon, true))
+        assertEquals(60_000L, ClockLogic.millisUntilNextTick(noon, false))
+    }
+
+    @Test fun nextTickAlignsToTheSecondOrMinute() {
+        val betweenTicks = noon.plusMillis(30_250)
+        assertEquals(750L, ClockLogic.millisUntilNextTick(betweenTicks, true))
+        assertEquals(29_750L, ClockLogic.millisUntilNextTick(betweenTicks, false))
+
+        val beforeEpoch = Instant.ofEpochMilli(-1)
+        assertEquals(1L, ClockLogic.millisUntilNextTick(beforeEpoch, true))
+        assertEquals(1L, ClockLogic.millisUntilNextTick(beforeEpoch, false))
+    }
 }

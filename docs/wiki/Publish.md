@@ -1,15 +1,9 @@
 # Publish
 
-## World Clock for JetBrains
-JetBrains Marketplace vendor account, upload signed zip, moderation (or tag `v*` to trigger the Release workflow).
+## CI builds
 
-## World Clock for Chrome
-Chrome Web Store developer account ($5 one-off), zip repo root, submit.
+CI runs `gradle test buildPlugin` on pull requests and pushes to `main` or `master`. It uploads the ZIP as the `world-clock-plugin` Actions artifact without creating a GitHub release or replacing release assets.
 
-## World Clock for Omarchy
-Push repo with `preview.png`, then file an `omacom/omarchy-plugin-marketplace` submission issue.
+## JetBrains Marketplace
 
-## World Clock for Herdr / Pi Swarm
-GitHub repo + release; no external marketplace.
-
-[Home](Home) · [Install](Install) · [Configure](Configure) · [Publish](Publish)
+Publish only with Brian's approval. Pushing a tag matching `v*` triggers the separate Release workflow, which tests, verifies, builds, signs, and publishes the plugin to JetBrains Marketplace. It uses Java 21, Gradle 8.11.1, and the `PUBLISH_TOKEN`, `CERTIFICATE_CHAIN`, `PRIVATE_KEY`, and `PRIVATE_KEY_PASSWORD` GitHub Actions secrets. A JetBrains Marketplace vendor account is required, and Marketplace review applies after submission.

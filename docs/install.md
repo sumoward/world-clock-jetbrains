@@ -1,13 +1,14 @@
 # Install
 
-## World Clock for JetBrains
-JDK 21; `./gradlew buildPlugin test`. Install zip via Settings > Plugins > Install Plugin from Disk.
+Multi-Region Clock targets JetBrains IDEs based on IntelliJ Platform build 243 (2024.3) or later. It is built against IntelliJ IDEA Community 2024.3.
 
-## World Clock for Chrome
-`chrome://extensions` > Developer mode > Load unpacked > repo root. Tests: `node --test tests/clock.test.mjs`.
+## Get a plugin ZIP
 
-## World Clock for Omarchy
-Copy to Omarchy plugins dir, enable `sumoward.world-clock`. Capture real `preview.png` on Omarchy before submission. Tests: `python3 -m unittest discover -s tests`.
+- **GitHub Actions:** Open a successful [CI run on `master`](https://github.com/sumoward/world-clock-jetbrains/actions/workflows/ci.yml?branch=master), download the `world-clock-plugin` artifact, and extract the plugin ZIP from it. CI runs `gradle test buildPlugin` and uploads the artifact; it does not create or update GitHub releases.
+- **Local build:** With JDK 21, run `./gradlew buildPlugin` from the repository root. The plugin ZIP is in `build/distributions/`. To run tests as well, use `./gradlew test buildPlugin`.
 
-## World Clock for Herdr / Pi Swarm
-Copy `world-clock` to `~/.local/bin/` and paste `tmux.conf.snippet` into `~/.tmux.conf`. Tests: `python3 -m unittest discover -s tests`.
+The existing GitHub `v1.0.0` release ZIP is from an earlier revision and does not include the current `master` changes.
+
+## Install in the IDE
+
+Open **Settings > Plugins**, select the gear menu, choose **Install Plugin from Disk**, and select the plugin ZIP. Restart if prompted. Click **World Clock** in the status bar to [configure it](configure.md).

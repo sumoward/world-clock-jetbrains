@@ -1,4 +1,6 @@
-# Repo-split plan
+# Historical repo-split plan
+
+This is the original proposal for splitting World Clock into separate repositories, not current setup or release guidance. For this plugin, see the [current documentation](index.md).
 
 Recommendation: **four repos** (marketplaces want one plugin per repo; Omarchy requires root manifest/preview), plus optional umbrella.
 

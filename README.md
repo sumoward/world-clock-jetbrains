@@ -1,19 +1,22 @@
-# World Clock for JetBrains
+# Multi-Region Clock
 
-Kotlin IntelliJ Platform plugin: status-bar widget, Settings > Appearance > World Clock.
+A status-bar clock for JetBrains IDEs. Click the clock to open **Settings > Appearance > World Clock**.
 
 Defaults: **Bangalore** (Asia/Kolkata), **Dublin** (Europe/Dublin), **New York** (America/New_York). **Add zone** starts with Toronto (America/Toronto). Configure zone order, custom labels, 12/24-hour format and optional seconds.
 
 The status-bar clock follows the active IDE theme.
 
 ## Install / try
-JDK 21; `./gradlew buildPlugin test`. Install zip via Settings > Plugins > Install Plugin from Disk.
+
+The plugin targets IntelliJ Platform build 243 (2024.3) and later. To try the current default branch, download the `world-clock-plugin` artifact from a successful [CI run on `master`](https://github.com/sumoward/world-clock-jetbrains/actions/workflows/ci.yml?branch=master) and extract the plugin ZIP, or run `./gradlew buildPlugin` with JDK 21 and use the ZIP in `build/distributions/`. Install the plugin ZIP via **Settings > Plugins > ⚙ > Install Plugin from Disk**.
+
+See the [installation guide](docs/install.md) for details. The existing GitHub `v1.0.0` release ZIP predates the current branch.
 
 ## Configure
-See [docs/configure.md](docs/configure.md) and [wiki draft](docs/wiki/Configure.md).
+See the [configuration guide](docs/configure.md) or the [wiki draft](docs/wiki/Configure.md).
 
 ## Publish
-JetBrains Marketplace vendor account, upload zip, moderation. Nothing published without Brian's approval.
+See the [Marketplace publishing guide](docs/publish.md). Nothing is published without Brian's approval.
 
 ## Licence
 MIT — see [LICENSE](LICENSE). Sibling surfaces: [JetBrains](https://github.com/sumoward/world-clock-jetbrains) · [Chrome](https://github.com/sumoward/world-clock-chrome) · [Omarchy](https://github.com/sumoward/omarchy-world-clock) · [Herdr](https://github.com/sumoward/world-clock-herdr).

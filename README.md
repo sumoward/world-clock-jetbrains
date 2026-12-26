@@ -10,7 +10,7 @@ The status-bar clock follows the active IDE theme.
 
 The plugin targets IntelliJ Platform build 243 (2024.3) and later. To try the current default branch, download the `world-clock-plugin` artifact from a successful [CI run on `master`](https://github.com/sumoward/world-clock-jetbrains/actions/workflows/ci.yml?branch=master) and extract the plugin ZIP, or run `./gradlew buildPlugin` with JDK 21 and use the ZIP in `build/distributions/`. Install the plugin ZIP via **Settings > Plugins > ⚙ > Install Plugin from Disk**.
 
-See the [installation guide](docs/install.md) for details. The existing GitHub `v1.0.0` release ZIP predates the current branch.
+See the [installation guide](docs/install.md) for details. For version `1.1.0`, use `world-clock-jetbrains-1.1.0.zip` from CI or a local build. The GitHub `v1.0.0` release ZIP does not include the [1.1.0 changes](CHANGELOG.md).
 
 ## Configure
 See the [configuration guide](docs/configure.md) or the [wiki draft](docs/wiki/Configure.md).

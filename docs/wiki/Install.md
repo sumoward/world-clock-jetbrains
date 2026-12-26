@@ -6,4 +6,4 @@ Multi-Region Clock targets IntelliJ Platform build 243 (2024.3) or later.
 2. In the IDE, open **Settings > Plugins**, select the gear menu, and choose **Install Plugin from Disk**. Select the plugin ZIP and restart if prompted.
 3. Click the **World Clock** widget in the status bar to configure it.
 
-The existing GitHub `v1.0.0` release ZIP predates the current `master` changes.
+For version `1.1.0`, use `world-clock-jetbrains-1.1.0.zip` from CI or a local build. The GitHub `v1.0.0` release ZIP does not include the [1.1.0 changes](https://github.com/sumoward/world-clock-jetbrains/blob/master/CHANGELOG.md).

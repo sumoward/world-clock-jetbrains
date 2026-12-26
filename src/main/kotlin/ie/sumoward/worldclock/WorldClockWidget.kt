@@ -65,8 +65,7 @@ class WorldClockWidget(private val project: Project) : StatusBarWidget, StatusBa
 
     override fun getTooltipText(): String {
         val s = WorldClockSettings.getInstance()
-        return ClockLogic.tooltip(Instant.now(), s.zones, s.hour12, s.showSeconds) +
-            "\nClick to configure (Appearance > World Clock)"
+        return tooltipHtml(Instant.now(), s.zones, s.hour12, s.showSeconds)
     }
 
     override fun getAlignment(): Float = 0.5f
@@ -79,6 +78,14 @@ class WorldClockWidget(private val project: Project) : StatusBarWidget, StatusBa
     companion object {
         const val WIDGET_ID = "WorldClock"
         private val activeWidgets = CopyOnWriteArraySet<WorldClockWidget>()
+
+        internal fun tooltipHtml(instant: Instant, zones: List<ZoneEntry>,
+                                 hour12: Boolean, showSeconds: Boolean): String =
+            (ClockLogic.tooltipLines(instant, zones, hour12, showSeconds) +
+                "Click to configure (Appearance > World Clock)")
+                .joinToString("<br>", prefix = "<html>", postfix = "</html>") { line ->
+                    line.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                }
 
         fun refreshAllWidgets() {
             activeWidgets.forEach { it.refresh() }

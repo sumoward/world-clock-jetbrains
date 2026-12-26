@@ -67,7 +67,11 @@ object ClockLogic {
 
     fun tooltip(instant: Instant, zones: List<ZoneEntry>,
                 hour12: Boolean, showSeconds: Boolean): String =
-        zones.joinToString("\n") {
+        tooltipLines(instant, zones, hour12, showSeconds).joinToString("\n")
+
+    internal fun tooltipLines(instant: Instant, zones: List<ZoneEntry>,
+                              hour12: Boolean, showSeconds: Boolean): List<String> =
+        zones.map {
             "${it.label}: ${formatTime(instant, it.zone, hour12, showSeconds)} " +
                 "(${formatDay(instant, it.zone)}, ${it.zone})"
         }

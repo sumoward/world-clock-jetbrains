@@ -20,7 +20,9 @@ class WorldClockSettings : PersistentStateComponent<WorldClockSettings> {
     override fun getState(): WorldClockSettings = this
     override fun loadState(state: WorldClockSettings) {
         XmlSerializerUtil.copyBean(state, this)
-        zones = zones.filter { ClockLogic.isValidZone(it.zone) }.toMutableList()
+        zones = zones.filter { ClockLogic.isValidZone(it.zone) }
+            .map { it.copy(color = if (RegionColors.isValidOverride(it.color)) it.color.uppercase() else "") }
+            .toMutableList()
         if (zones.isEmpty()) zones = ClockLogic.DEFAULT_ZONES.map { it.copy() }.toMutableList()
     }
     companion object {

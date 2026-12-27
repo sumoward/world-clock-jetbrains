@@ -5,7 +5,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-data class ZoneEntry(var zone: String = "Europe/Dublin", var label: String = "Dublin")
+data class ZoneEntry(var zone: String = "Europe/Dublin", var label: String = "Dublin", var color: String = "")
 
 object ClockLogic {
     val DEFAULT_ZONES = listOf(
@@ -59,11 +59,13 @@ object ClockLogic {
     fun formatDay(instant: Instant, zone: String): String =
         FMT_DAY.withZone(safeZone(zone)).format(instant)
 
+    internal fun statusLabels(instant: Instant, zones: List<ZoneEntry>,
+                              hour12: Boolean, showSeconds: Boolean): List<String> =
+        zones.map { "${it.label} ${formatTime(instant, it.zone, hour12, showSeconds)}" }
+
     fun statusLine(instant: Instant, zones: List<ZoneEntry>,
                    hour12: Boolean, showSeconds: Boolean): String =
-        zones.joinToString("  ·  ") {
-            "${it.label} ${formatTime(instant, it.zone, hour12, showSeconds)}"
-        }
+        statusLabels(instant, zones, hour12, showSeconds).joinToString("  ·  ")
 
     fun tooltip(instant: Instant, zones: List<ZoneEntry>,
                 hour12: Boolean, showSeconds: Boolean): String =

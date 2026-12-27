@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.0] - 2026-12-27
+
+### Added
+- Per-region national default colours in the status bar (`CustomStatusBarWidget`) with bundled IANA country mapping and Financial Times claret/teal fallback for non-national zones ([#13](https://github.com/sumoward/world-clock-jetbrains/pull/13)).
+- Per-region colour overrides with colour swatch preview, picker, and reset-to-Auto in Settings > Appearance > World Clock, automatically adapted for Light and Dark IDE theme contrast (#13).
+
 ## [1.1.0] - 2026-12-26
 
 ### Changed

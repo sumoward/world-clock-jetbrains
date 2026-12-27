@@ -133,6 +133,23 @@ class WorldClockConfigurableTest {
         assertFalse(down.isEnabled)
     }
 
+    @Test fun appliesCustomColourValidatesInvalidHexAndResetsToAuto() = onEdt {
+        table.setValueAt("#6d28d9", 1, 2)
+        assertTrue(configurable.isModified())
+        configurable.apply()
+        assertEquals("#6D28D9", settings.zones[1].color)
+        assertFalse(configurable.isModified())
+
+        table.setValueAt("not-a-hex", 1, 2)
+        assertFailsWith<ConfigurationException> { configurable.apply() }
+        assertEquals("#6D28D9", settings.zones[1].color)
+
+        table.setRowSelectionInterval(1, 1)
+        button("Auto colour").doClick(0)
+        configurable.apply()
+        assertEquals("", settings.zones[1].color)
+    }
+
     private class Fixture {
         val settings = WorldClockSettings()
         var refreshCount = 0

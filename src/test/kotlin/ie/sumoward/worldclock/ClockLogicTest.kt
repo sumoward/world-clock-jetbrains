@@ -64,4 +64,29 @@ class ClockLogicTest {
         assertEquals(1L, ClockLogic.millisUntilNextTick(beforeEpoch, true))
         assertEquals(1L, ClockLogic.millisUntilNextTick(beforeEpoch, false))
     }
+
+    @Test fun nationalColourDefaultsAreDistinctAndWcagAaReadable() {
+        val zones = ClockLogic.DEFAULT_ZONES + ZoneEntry("America/Toronto", "Toronto")
+        assertEquals(4, zones.map { ClockLogic.resolveZoneColor(it, isDark = false) }.toSet().size)
+        assertEquals(4, zones.map { ClockLogic.resolveZoneColor(it, isDark = true) }.toSet().size)
+        assertEquals("#B34700", ClockLogic.resolveZoneColor(ZoneEntry("Asia/Kolkata", "Bangalore"), false))
+        assertEquals("#FF9933", ClockLogic.resolveZoneColor(ZoneEntry("Asia/Kolkata", "Bangalore"), true))
+        assertEquals("#0C7038", ClockLogic.resolveZoneColor(ZoneEntry("Europe/Dublin", "Dublin"), false))
+        assertEquals("#4ADE80", ClockLogic.resolveZoneColor(ZoneEntry("Europe/Dublin", "Dublin"), true))
+        for (pair in ClockLogic.allNationalColourPairs()) {
+            assertTrue(ClockLogic.contrastRatio(pair.light, "#FFF1E5") >= 4.5, "light ${pair.light}")
+            assertTrue(ClockLogic.contrastRatio(pair.light, "#FFFFFF") >= 4.5, "light white ${pair.light}")
+            assertTrue(ClockLogic.contrastRatio(pair.dark, "#1A1817") >= 4.5, "dark ${pair.dark}")
+            assertTrue(ClockLogic.contrastRatio(pair.dark, "#1E1F22") >= 4.5, "dark IDE ${pair.dark}")
+        }
+    }
+
+    @Test fun customColourHexNormalizesAndAdaptsForContrast() {
+        assertEquals("#00CC77", ClockLogic.normalizeHexColor("#0c7"))
+        assertEquals("", ClockLogic.normalizeHexColor("invalid"))
+        val darkAdapted = ClockLogic.adaptColorForTheme("#000000", isDark = true)
+        val lightAdapted = ClockLogic.adaptColorForTheme("#FFFF00", isDark = false)
+        assertTrue(ClockLogic.contrastRatio(darkAdapted, "#1E1F22") >= 4.5)
+        assertTrue(ClockLogic.contrastRatio(lightAdapted, "#FFF1E5") >= 4.5)
+    }
 }

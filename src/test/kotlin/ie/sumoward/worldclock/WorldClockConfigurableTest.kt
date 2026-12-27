@@ -2,11 +2,14 @@ package ie.sumoward.worldclock
 
 import com.intellij.openapi.options.ConfigurationException
 import com.intellij.openapi.util.text.HtmlChunk
+import com.intellij.ui.JBColor
+import java.awt.Color
 import java.awt.Component
 import java.awt.Container
 import javax.swing.JButton
 import javax.swing.JCheckBox
 import javax.swing.JComboBox
+import javax.swing.JLabel
 import javax.swing.JTable
 import javax.swing.JTextField
 import javax.swing.SwingUtilities
@@ -133,15 +136,76 @@ class WorldClockConfigurableTest {
         assertFalse(down.isEnabled)
     }
 
+    @Test fun picksAndResetsOnlyTheSelectedRowsColour() = onEdt {
+        val pick = button("Pick colour...")
+        val reset = button("Reset colour")
+        assertEquals("Colour", table.getColumnName(2))
+        assertFalse(pick.isEnabled)
+        assertFalse(reset.isEnabled)
+        assertEquals("Auto", colourCell(0).text)
+        assertTrue(colourCell(0).icon != null)
+
+        table.setRowSelectionInterval(0, 0)
+        nextColor = Color(0x123ABC)
+        pick.doClick(0)
+        assertEquals(RegionColors.resolveColor("Asia/Kolkata", "", !JBColor.isBright()), pickerInitial)
+        assertEquals("#123ABC", colourCell(0).text)
+        assertEquals("Auto", colourCell(1).text)
+        assertTrue(configurable.isModified())
+        button("Move down").doClick(0)
+        configurable.apply()
+        assertEquals(ZoneEntry("Asia/Kolkata", "Bangalore", "#123ABC"), settings.zones[1])
+
+        configurable.reset()
+        assertEquals("#123ABC", colourCell(1).text)
+        table.setRowSelectionInterval(1, 1)
+        nextColor = null
+        pick.doClick(0)
+        assertEquals(Color(0x123ABC), pickerInitial)
+        assertEquals("#123ABC", colourCell(1).text)
+        reset.doClick(0)
+        configurable.apply()
+        assertEquals("", settings.zones[1].color)
+        assertEquals("Auto", colourCell(1).text)
+    }
+
+    @Test fun validatesTypedColourAndResetDefaultsRestoresAuto() = onEdt {
+        val original = settings.zones.toList()
+        assertTrue(table.editCellAt(1, 2))
+        (table.editorComponent as JTextField).text = "#12345z"
+        assertTrue(configurable.isModified())
+        val error = assertFailsWith<ConfigurationException> { configurable.apply() }
+        assertEquals(HtmlChunk.text("Row 2 colour must be #RRGGBB or blank for Auto.").toString(), error.messageHtml.toString())
+        assertEquals(original, settings.zones)
+        assertEquals("#12345z", colourCell(1).text)
+        assertEquals(0, refreshCount)
+
+        table.setValueAt("#aabbcc", 1, 2)
+        configurable.apply()
+        assertEquals("#AABBCC", settings.zones[1].color)
+        assertFalse(configurable.isModified())
+        button("Add zone").doClick(0)
+        assertEquals("Auto", colourCell(table.rowCount - 1).text)
+        button("Reset defaults").doClick(0)
+        configurable.apply()
+        assertEquals(original, settings.zones)
+    }
+
     private class Fixture {
         val settings = WorldClockSettings()
         var refreshCount = 0
-        val configurable = WorldClockConfigurable({ settings }, { refreshCount++ })
+        var nextColor: Color? = null
+        var pickerInitial: Color? = null
+        val configurable = WorldClockConfigurable({ settings }, { refreshCount++ }) { _, initial ->
+            pickerInitial = initial
+            nextColor
+        }
         private val panel = configurable.createComponent()
         val table = components(panel).filterIsInstance<JTable>().single()
 
         fun button(text: String) = components(panel).filterIsInstance<JButton>().single { it.text == text }
         fun checkBox(text: String) = components(panel).filterIsInstance<JCheckBox>().single { it.text == text }
+        fun colourCell(row: Int) = table.prepareRenderer(table.getCellRenderer(row, 2), row, 2) as JLabel
 
         private fun components(component: Component): Sequence<Component> = sequence {
             yield(component)

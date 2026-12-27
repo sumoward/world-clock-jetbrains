@@ -92,7 +92,9 @@ class WorldClockWidget(private val project: Project) : CustomStatusBarWidget {
                 val pair = ClockLogic.resolveZoneColorPair(entry)
                 val fg = JBColor(Color.decode(pair.light), Color.decode(pair.dark))
                 val text = "${entry.label} ${ClockLogic.formatTime(now, entry.zone, s.hour12, s.showSeconds)}"
-                panel.add(JLabel(text).apply {
+                panel.add(JLabel().apply {
+                    putClientProperty("html.disable", true)
+                    this.text = text
                     font = labelFont
                     foreground = fg
                     toolTipText = tip

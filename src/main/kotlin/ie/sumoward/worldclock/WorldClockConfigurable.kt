@@ -61,8 +61,12 @@ class WorldClockConfigurable(
             if (row < 0) return@addActionListener
             val zone = tableModel.getValueAt(row, 1)?.toString()?.trim().orEmpty()
             val rawColor = parseColourCell(tableModel.getValueAt(row, 2)?.toString())
-            val pair = ClockLogic.resolveZoneColorPair(ZoneEntry(zone, "", rawColor))
-            val initial = JBColor(Color.decode(pair.light), Color.decode(pair.dark))
+            val initial = if (rawColor.isNotEmpty()) {
+                Color.decode(rawColor)
+            } else {
+                val pair = ClockLogic.defaultZoneColorPair(zone)
+                JBColor(Color.decode(pair.light), Color.decode(pair.dark))
+            }
             val chosen = JColorChooser.showDialog(table, "Choose region colour", initial)
             if (chosen != null) {
                 val hex = String.format(Locale.ENGLISH, "#%02X%02X%02X", chosen.red, chosen.green, chosen.blue)

@@ -18,70 +18,47 @@ internal object RegionColors {
     private val hexPattern = Regex("#[0-9a-fA-F]{6}")
     private const val MIN_CONTRAST = 4.5
 
-    private val palettes = buildMap {
-        fun add(light: Int, dark: Int, vararg ids: String) {
-            val palette = Palette(light, dark)
-            ids.forEach { put(it, palette) }
+    private val nationalPalettes = mapOf(
+        "AE" to Palette(0x8E244D, 0xF099B5),
+        "AR" to Palette(0x12627A, 0x80CFE5),
+        "AU" to Palette(0x714A00, 0xEFCB57),
+        "BR" to Palette(0x286129, 0x94DA83),
+        "CA" to Palette(0xA12435, 0xFF8991),
+        "CN" to Palette(0xAB231F, 0xFF9382),
+        "DE" to Palette(0x7A5900, 0xFFD36A),
+        "ES" to Palette(0x8F351A, 0xFF9D79),
+        "FR" to Palette(0x235597, 0x81BBFF),
+        "GB" to Palette(0x9C1942, 0xFF86AF),
+        "IE" to Palette(0x087040, 0x61D996),
+        "IN" to Palette(0x995000, 0xFFB353),
+        "IT" to Palette(0x216452, 0x86D1B5),
+        "JP" to Palette(0x9D202B, 0xFF909B),
+        "KR" to Palette(0x271F80, 0xA9ABFF),
+        "MX" to Palette(0x276C32, 0xA1D881),
+        "NL" to Palette(0x9A4700, 0xFFA66A),
+        "NZ" to Palette(0x007080, 0x8CE1E3),
+        "SG" to Palette(0xA0213D, 0xFF9DA8),
+        "US" to Palette(0x20478F, 0x91BAFF),
+        "ZA" to Palette(0x21653A, 0x8ED59E),
+    )
+
+    private val countriesByZone = checkNotNull(RegionColors::class.java.getResourceAsStream("/national-time-zones.txt"))
+        .bufferedReader().useLines { lines ->
+            buildMap {
+                lines.filterNot { it.isBlank() || it.startsWith('#') }.forEach { line ->
+                    val entries = line.split(' ')
+                    val country = entries.first()
+                    entries.drop(1).forEach { zone -> put(zone, country) }
+                }
+            }
         }
-        add(0x995000, 0xFFB353, "Asia/Kolkata", "Asia/Calcutta")
-        add(0x087040, 0x61D996, "Europe/Dublin", "Eire")
-        add(0x20478F, 0x91BAFF,
-            "America/New_York", "America/Detroit", "America/Chicago", "America/Denver",
-            "America/Phoenix", "America/Los_Angeles", "America/Anchorage", "America/Juneau",
-            "America/Boise", "America/Adak", "America/Metlakatla", "America/Nome",
-            "America/Sitka", "America/Yakutat", "Pacific/Honolulu",
-            "America/Indiana/Indianapolis", "America/Indiana/Knox", "America/Indiana/Marengo",
-            "America/Indiana/Petersburg", "America/Indiana/Tell_City", "America/Indiana/Vevay",
-            "America/Indiana/Vincennes", "America/Indiana/Winamac", "America/Kentucky/Louisville",
-            "America/Kentucky/Monticello", "America/North_Dakota/Beulah",
-            "America/North_Dakota/Center", "America/North_Dakota/New_Salem",
-            "America/Indianapolis", "America/Louisville", "US/Eastern", "US/Central",
-            "US/Mountain", "US/Pacific", "US/Arizona", "US/Alaska", "US/Hawaii")
-        add(0xA12435, 0xFF8991,
-            "America/Toronto", "America/Montreal", "America/Vancouver", "America/Edmonton",
-            "America/Winnipeg", "America/Halifax", "America/St_Johns", "America/Regina",
-            "America/Moncton", "America/Whitehorse", "America/Iqaluit", "America/Dawson",
-            "America/Dawson_Creek", "America/Fort_Nelson", "America/Glace_Bay", "America/Goose_Bay",
-            "America/Inuvik", "America/Rankin_Inlet", "America/Resolute", "America/Swift_Current",
-            "America/Thunder_Bay", "America/Yellowknife", "America/Nipigon", "America/Pangnirtung",
-            "America/Rainy_River", "America/Atikokan", "America/Creston", "America/Blanc-Sablon",
-            "Canada/Atlantic", "Canada/Central", "Canada/Eastern", "Canada/Mountain",
-            "Canada/Newfoundland", "Canada/Pacific", "Canada/Saskatchewan", "Canada/Yukon")
-        add(0x9C1942, 0xFF86AF, "Europe/London", "Europe/Belfast", "GB", "GB-Eire")
-        add(0x235597, 0x81BBFF, "Europe/Paris")
-        add(0x7A5900, 0xFFD36A, "Europe/Berlin", "Europe/Busingen")
-        add(0x9D202B, 0xFF909B, "Asia/Tokyo", "Japan")
-        add(0xA0213D, 0xFF9DA8, "Asia/Singapore", "Singapore")
-        add(0x714A00, 0xEFCB57,
-            "Australia/Sydney", "Australia/Melbourne", "Australia/Brisbane", "Australia/Perth",
-            "Australia/Adelaide", "Australia/Darwin", "Australia/Hobart", "Australia/Lord_Howe",
-            "Australia/Broken_Hill", "Australia/Eucla", "Australia/Lindeman", "Australia/ACT",
-            "Australia/Canberra", "Australia/NSW", "Australia/North", "Australia/Queensland",
-            "Australia/South", "Australia/Tasmania", "Australia/Victoria", "Australia/West")
-        add(0x9A4700, 0xFFA66A, "Europe/Amsterdam")
-        add(0xAB231F, 0xFF9382, "Asia/Shanghai", "Asia/Urumqi", "Asia/Chongqing",
-            "Asia/Chungking", "Asia/Harbin", "Asia/Kashgar", "PRC")
-        add(0x286129, 0x94DA83,
-            "America/Sao_Paulo", "America/Rio_Branco", "America/Manaus", "America/Bahia",
-            "America/Belem", "America/Boa_Vista", "America/Campo_Grande", "America/Cuiaba",
-            "America/Eirunepe", "America/Fortaleza", "America/Maceio", "America/Noronha",
-            "America/Porto_Velho", "America/Recife", "America/Santarem", "America/Araguaina",
-            "Brazil/Acre", "Brazil/DeNoronha", "Brazil/East", "Brazil/West")
-        add(0x271F80, 0xA9ABFF, "Asia/Seoul", "ROK")
-        add(0x8F351A, 0xFF9D79, "Europe/Madrid", "Africa/Ceuta", "Atlantic/Canary")
-        add(0x216452, 0x86D1B5, "Europe/Rome")
-        add(0x007080, 0x8CE1E3, "Pacific/Auckland", "Pacific/Chatham", "NZ", "NZ-CHAT")
-        add(0x276C32, 0xA1D881, "America/Mexico_City", "America/Cancun", "America/Tijuana")
-        add(0x12627A, 0x80CFE5, "America/Argentina/Buenos_Aires", "America/Buenos_Aires")
-        add(0x8E244D, 0xF099B5, "Asia/Dubai")
-        add(0x21653A, 0x8ED59E, "Africa/Johannesburg")
-    }
 
     fun isValidOverride(value: String): Boolean = value.isEmpty() || hexPattern.matches(value)
 
     fun resolveColor(zoneId: String, customHex: String, isDark: Boolean): Color {
         if (customHex.isEmpty() || !isValidOverride(customHex)) {
-            return (palettes[zoneId] ?: fallback).color(isDark)
+            val country = countriesByZone[zoneId]
+            return (nationalPalettes[country] ?: fallback).color(isDark)
         }
         val custom = Color.decode(customHex)
         val background = if (isDark) darkBackground else lightBackground

@@ -27,8 +27,33 @@ class RegionColorsTest {
         }
     }
 
+    @Test fun secondaryZonesUseThePaletteOfTheirCountry() {
+        val examples = mapOf(
+            "America/Monterrey" to "America/Mexico_City",
+            "America/Ciudad_Juarez" to "America/Mexico_City",
+            "Mexico/BajaSur" to "America/Mexico_City",
+            "America/Cambridge_Bay" to "America/Toronto",
+            "America/Coral_Harbour" to "America/Toronto",
+            "America/Menominee" to "America/New_York",
+            "US/Michigan" to "America/New_York",
+            "Antarctica/Macquarie" to "Australia/Sydney",
+            "Australia/LHI" to "Australia/Sydney",
+            "America/Argentina/Mendoza" to "America/Argentina/Buenos_Aires",
+            "America/Rosario" to "America/Argentina/Buenos_Aires",
+            "America/Porto_Acre" to "America/Sao_Paulo",
+            "Europe/Busingen" to "Europe/Berlin",
+        )
+        for (dark in listOf(false, true)) {
+            for ((zone, reference) in examples) {
+                val expected = RegionColors.resolveColor(reference, "", dark)
+                assertNotEquals(RegionColors.resolveColor("UTC", "", dark), expected, reference)
+                assertEquals(expected, RegionColors.resolveColor(zone, "", dark), zone)
+            }
+        }
+    }
+
     @Test fun nonNationalAndUnknownZonesUseFTFallback() {
-        for (zone in listOf("UTC", "Etc/GMT+3", "Mars/Olympus", "")) {
+        for (zone in listOf("UTC", "Etc/GMT+3", "EST5EDT", "Antarctica/South_Pole", "Mars/Olympus", "")) {
             assertEquals(Color(0x990F3D), RegionColors.resolveColor(zone, "", false))
             assertEquals(Color(0x66D3DC), RegionColors.resolveColor(zone, "", true))
         }
@@ -37,6 +62,15 @@ class RegionColorsTest {
         assertTrue(RegionColors.isValidOverride("#aBC123"))
         assertFalse(RegionColors.isValidOverride("#aabbc"))
         assertFalse(RegionColors.isValidOverride("#aabbcc00"))
+    }
+
+    @Test fun sharingTimeZoneRulesDoesNotAssignAnotherCountrysPalette() {
+        for (dark in listOf(false, true)) {
+            val fallback = RegionColors.resolveColor("UTC", "", dark)
+            for (zone in listOf("Europe/Jersey", "Africa/Maseru", "Asia/Kuwait", "Atlantic/Jan_Mayen")) {
+                assertEquals(fallback, RegionColors.resolveColor(zone, "", dark), zone)
+            }
+        }
     }
 
     @Test fun allDefaultsAndExampleOverridesMeetWcagContrastInEachTheme() {

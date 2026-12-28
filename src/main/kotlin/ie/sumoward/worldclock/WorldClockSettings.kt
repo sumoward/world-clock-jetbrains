@@ -14,8 +14,6 @@ class WorldClockSettings : PersistentStateComponent<WorldClockSettings> {
         ClockLogic.DEFAULT_ZONES.map { it.copy() }.toMutableList()
     var hour12: Boolean = false
     var showSeconds: Boolean = false
-    /** auto = follow IDE theme; light/dark explicit. */
-    var theme: String = "auto"
 
     override fun getState(): WorldClockSettings = this
     override fun loadState(state: WorldClockSettings) {

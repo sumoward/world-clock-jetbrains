@@ -1,9 +1,17 @@
 name: Release
 
+# A version tag builds and verifies the plugin. It never publishes.
+# To publish, run this workflow by hand from the tag and tick "publish".
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Sign and publish to JetBrains Marketplace
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,6 +22,14 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Check that the tag matches the plugin version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' build.gradle.kts)
+          test -n "$version" && test "$GITHUB_REF" = "refs/tags/v$version" || {
+            echo "::error::Run from tag v$version, not $GITHUB_REF"
+            exit 1
+          }
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -26,10 +42,20 @@ jobs:
         with:
           gradle-version: "8.11.1"
 
-      - name: Test, verify, build, sign and publish plugin
+      - name: Test, verify and build plugin
+        run: gradle test verifyPlugin buildPlugin
+
+      - name: Upload plugin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-clock-plugin
+          path: build/distributions/*.zip
+
+      - name: Sign and publish plugin
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
         env:
           PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
           CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
           PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
           PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
-        run: gradle test verifyPlugin buildPlugin signPlugin publishPlugin
+        run: gradle signPlugin publishPlugin

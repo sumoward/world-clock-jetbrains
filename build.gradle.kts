@@ -62,6 +62,7 @@ intellijPlatform {
     pluginVerification {
         ides {
             ide("IC", targetIdeVersion)
+            ide("IU", "2026.3.2")
         }
     }
 }

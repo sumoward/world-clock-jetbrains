@@ -18,6 +18,12 @@ See the [configuration guide](docs/configure.md) or the [wiki draft](docs/wiki/C
 ## Publish
 See the [Marketplace publishing guide](docs/publish.md). Nothing is published without Brian's approval.
 
+## Support
+
+If this plugin is useful to you, you can support its development via
+[GitHub Sponsors](https://github.com/sponsors/sumoward) or
+[Buy Me a Coffee](https://www.buymeacoffee.com/sumoward).
+
 ## Licence
 
 World Clock family: [VS Code](https://github.com/sumoward/world-clock-vscode) · [JetBrains](https://github.com/sumoward/world-clock-jetbrains) · [Herdr](https://github.com/sumoward/world-clock-herdr) · [Chrome](https://github.com/sumoward/world-clock-chrome) · [Omarchy](https://github.com/sumoward/omarchy-world-clock).
